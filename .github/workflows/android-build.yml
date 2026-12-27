@@ -18,13 +18,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract Android project
         run: |
-          unzip -q SalesStandalone-GitHub-Actions.zip
+          if [ -f SalesStandalone-photo-enabled-project.zip ]; then
+            mkdir -p sales_unwrapped
+            unzip -q SalesStandalone-photo-enabled-project.zip -d sales_unwrapped
+          elif [ -f SalesStandalone-GitHub-Actions.zip ]; then
+            unzip -q SalesStandalone-GitHub-Actions.zip
+          else
+            echo "Android project ZIP was not found at repository root."
+            exit 1
+          fi
           test -f sales_unwrapped/settings.gradle
+          test -f sales_unwrapped/app/src/main/assets/index.html
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Verify preinstalled Android SDK
+      - name: Verify Android SDK
         run: |
           test -d "$ANDROID_HOME/platforms/android-35"
           test -d "$ANDROID_HOME/build-tools/35.0.0"
